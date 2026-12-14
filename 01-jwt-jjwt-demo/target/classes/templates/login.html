@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập - JWT Demo (JJWT)</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css">
+</head>
+<body data-page="login">
+    <header class="topbar">
+        <a class="topbar-brand" href="/login">
+            <span>Spring Boot 3 JWT</span>
+            <span class="badge">Yêu cầu 1: JJWT 0.12.6</span>
+        </a>
+        <span style="font-size: 13px; color: #6b7280;">WEBPR330479</span>
+    </header>
+
+    <main class="auth-wrapper">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1>Xác thực JWT</h1>
+                <p>Demo Spring Boot 3 &amp; Spring Security 6 với thư viện JJWT.</p>
+            </div>
+
+            <div class="tabs">
+                <button type="button" class="tab-btn active" id="tabLogin">Đăng nhập</button>
+                <button type="button" class="tab-btn" id="tabRegister">Đăng ký</button>
+            </div>
+
+            <div id="authAlert" class="alert"></div>
+
+            <!-- Form Đăng nhập -->
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="trungnh@hcmute.edu.vn" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Mật khẩu</label>
+                    <input type="password" id="password" name="password" class="form-control" placeholder="Nhập mật khẩu" autocomplete="current-password" required>
+                </div>
+                <button type="submit" id="Login" class="btn btn-primary btn-full">Đăng nhập</button>
+
+                <div class="demo-box">
+                    <div>
+                        <strong>Tài khoản mẫu:</strong><br>
+                        <code>trungnh@hcmute.edu.vn</code> / <code>123456</code>
+                    </div>
+                    <button type="button" id="fillDemoBtn" class="btn btn-outline btn-sm">Điền nhanh</button>
+                </div>
+            </form>
+
+            <!-- Form Đăng ký -->
+            <form id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label for="regFullName">Họ và tên</label>
+                    <input type="text" id="regFullName" class="form-control" placeholder="Nguyễn Văn A" required>
+                </div>
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input type="email" id="regEmail" class="form-control" placeholder="nguyenvana@hcmute.edu.vn" required>
+                </div>
+                <div class="form-group">
+                    <label for="regPassword">Mật khẩu (tối thiểu 6 ký tự)</label>
+                    <input type="password" id="regPassword" class="form-control" placeholder="••••••" minlength="6" required>
+                </div>
+                <div class="form-group">
+                    <label for="regImages">URL ảnh đại diện (tùy chọn)</label>
+                    <input type="text" id="regImages" class="form-control" placeholder="/images/default-avatar.svg">
+                </div>
+                <button type="submit" id="Register" class="btn btn-primary btn-full">Tạo tài khoản</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script th:src="@{/js/mainjs.js}" src="/js/mainjs.js"></script>
+</body>
+</html>
