@@ -1,0 +1,19 @@
+{
+  "properties": [
+    {
+      "name": "security.jwt.secret-key",
+      "type": "java.lang.String",
+      "description": "Base64-encoded secret key for HS256 JWT signing with Nimbus JOSE+JWT."
+    },
+    {
+      "name": "security.jwt.expiration-time",
+      "type": "java.lang.Long",
+      "description": "JWT access token expiration time in milliseconds."
+    },
+    {
+      "name": "security.jwt.refresh-expiration-time",
+      "type": "java.lang.Long",
+      "description": "JWT refresh token expiration time in milliseconds."
+    }
+  ]
+}

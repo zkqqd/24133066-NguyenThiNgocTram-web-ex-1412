@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quản lý Token &amp; Hồ sơ - Nimbus JOSE+JWT</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" href="/css/style.css">
+</head>
+<body data-page="profile">
+    <header class="topbar">
+        <a class="topbar-brand" href="/user/profile">
+            <span>Spring Boot 3 JWT</span>
+            <span class="badge">Yêu cầu 2 &amp; 3: Nimbus JOSE+JWT + DB Token</span>
+        </a>
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <span id="navUserEmail" style="font-size: 13px; color: #4b5563;"></span>
+            <button type="button" id="Logout" class="btn btn-danger btn-sm">Đăng xuất &amp; Thu hồi</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="profileAlert" class="alert"></div>
+
+        <div class="grid-2">
+            <!-- Thông tin tài khoản -->
+            <section class="card" style="margin-bottom: 0;">
+                <div class="card-title">
+                    <span>Thông tin tài khoản</span>
+                    <span class="badge badge-success" id="authStatusBadge">Đã xác thực</span>
+                </div>
+                <div class="profile-header">
+                    <img id="images" class="avatar" src="/images/default-avatar.svg" alt="Avatar">
+                    <h2 id="profile" style="font-size: 18px; font-weight: 700;">Đang tải...</h2>
+                    <p id="profileEmail" style="font-size: 13px; color: #6b7280;"></p>
+                </div>
+                <ul class="info-list">
+                    <li>
+                        <span class="info-label">User ID</span>
+                        <span class="info-value" id="profileId">-</span>
+                    </li>
+                    <li>
+                        <span class="info-label">Thư viện ký</span>
+                        <span class="info-value">Nimbus JOSE+JWT (HS256)</span>
+                    </li>
+                    <li>
+                        <span class="info-label">Ngày tạo</span>
+                        <span class="info-value" id="profileCreatedAt">-</span>
+                    </li>
+                </ul>
+            </section>
+
+            <!-- Token Inspector & Actions -->
+            <section class="card" style="margin-bottom: 0;">
+                <div class="card-title">
+                    <span>Phiên Token hiện tại</span>
+                    <div style="display: flex; gap: 6px;">
+                        <button type="button" id="copyAccessBtn" class="btn btn-outline btn-sm">Copy Access</button>
+                        <button type="button" id="copyRefreshBtn" class="btn btn-outline btn-sm">Copy Refresh</button>
+                    </div>
+                </div>
+
+                <p style="font-size: 12px; font-weight: 600; color: #4b5563; margin-bottom: 4px;">ACCESS TOKEN (15 phút)</p>
+                <div id="rawTokenBox" class="token-box">Chưa có token</div>
+
+                <p style="font-size: 12px; font-weight: 600; color: #4b5563; margin-bottom: 4px;">REFRESH TOKEN (7 ngày - Rotation)</p>
+                <div id="refreshTokenBox" class="token-box" style="max-height: 76px;">Chưa có refresh token</div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div>
+                        <p style="font-size: 12px; font-weight: 600; color: #4b5563; margin-bottom: 6px;">ACCESS HEADER</p>
+                        <pre id="jwtHeader" class="code-block">{}</pre>
+                    </div>
+                    <div>
+                        <p style="font-size: 12px; font-weight: 600; color: #4b5563; margin-bottom: 6px;">ACCESS PAYLOAD</p>
+                        <pre id="jwtPayload" class="code-block">{}</pre>
+                    </div>
+                </div>
+
+                <div class="actions-row">
+                    <button type="button" id="refreshTokenBtn" class="btn btn-primary btn-sm">Làm mới Token (Refresh)</button>
+                    <button type="button" id="testMeBtn" class="btn btn-outline btn-sm">Kiểm tra GET /users/me</button>
+                    <button type="button" id="revokeAllBtn" class="btn btn-danger btn-sm">Thu hồi tất cả Token</button>
+                </div>
+            </section>
+        </div>
+
+        <!-- Bảng quản lý Token trong Database -->
+        <section class="card">
+            <div class="card-title">
+                <span>Quản lý Token trong Database (GET /auth/tokens)</span>
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <span class="badge badge-neutral" id="tokenCountBadge">0 token</span>
+                    <button type="button" id="reloadTokensBtn" class="btn btn-outline btn-sm">Tải lại</button>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Loại</th>
+                            <th>JTI</th>
+                            <th>Trạng thái</th>
+                            <th>Tạo lúc</th>
+                            <th>Hết hạn</th>
+                            <th>Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tokensTableBody">
+                        <tr>
+                            <td colspan="7" style="text-align: center; color: #6b7280;">Đang tải danh sách token...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Danh sách users -->
+        <section class="card">
+            <div class="card-title">
+                <span>Danh sách tài khoản trong hệ thống (GET /users/)</span>
+                <span class="badge badge-neutral" id="userCountBadge">0 tài khoản</span>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Họ và tên</th>
+                            <th>Email</th>
+                            <th>Ngày tạo</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr>
+                            <td colspan="4" style="text-align: center; color: #6b7280;">Đang tải dữ liệu...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
+    <script th:src="@{/js/mainjs.js}" src="/js/mainjs.js"></script>
+</body>
+</html>
